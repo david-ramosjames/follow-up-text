@@ -84,7 +84,7 @@ async function languageFromIntakeManager({ callId, phone } = {}) {
   const base = String(process.env.INTAKE_MANAGER_URL || "https://rjl-intake-manger.vercel.app").replace(/\/$/, "");
   const token = process.env.INTAKE_ENROLL_TOKEN || "";
   if ((!callId && !phone) || !token || !base) return null;
-  const payload = callId ? { call_id: callId } : { phone };
+  const payload = { ...(callId ? { call_id: callId } : {}), ...(phone ? { phone } : {}) };
   try {
     const response = await fetch(`${base}/api/callrail/language`, {
       method: "POST",
