@@ -290,7 +290,9 @@ export function callIdFromCallPost(text) {
 }
 
 export function callrailCallIdFromText(text) {
-  return String(text ?? "").match(/event_id=(CAL[0-9a-f]+)/i)?.[1]?.toUpperCase() ?? null;
+  const raw = String(text ?? "").match(/event_id=(CAL[0-9a-f]+)/i)?.[1];
+  if (!raw) return null;
+  return `CAL${raw.slice(3).toLowerCase()}`;
 }
 
 /** Campaign labels such as "RGV - PI ES", "ATX Spanish", "Form Leads - ES 4". */

@@ -44,8 +44,15 @@ function isoDate(offsetDays = 0) {
   return date.toISOString().slice(0, 10);
 }
 
-export async function fetchCallrailCall(callId) {
+function canonicalCallrailId(callId) {
   const id = String(callId ?? "").trim();
+  const match = id.match(/^CAL([0-9a-f]+)$/i);
+  if (!match) return id;
+  return `CAL${match[1].toLowerCase()}`;
+}
+
+export async function fetchCallrailCall(callId) {
+  const id = canonicalCallrailId(callId);
   if (!id || !callrailConfigured()) return null;
   const payload = await callrailGet(`/calls/${encodeURIComponent(id)}.json?${extraFields()}`);
   return payload && typeof payload === "object" ? payload : null;
@@ -53,7 +60,7 @@ export async function fetchCallrailCall(callId) {
 
 /** Newest page view first. The last page of results holds the landing page. */
 export async function fetchCallrailPageViews(callId) {
-  const id = String(callId ?? "").trim();
+  const id = canonicalCallrailId(callId);
   if (!id || !callrailConfigured()) return [];
   const first = await callrailGet(`/calls/${encodeURIComponent(id)}/page_views.json?per_page=100&page=1`);
   const newest = Array.isArray(first?.page_views) ? first.page_views : [];
@@ -84,7 +91,8 @@ async function languageFromIntakeManager({ callId, phone } = {}) {
   const base = String(process.env.INTAKE_MANAGER_URL || "https://rjl-intake-manger.vercel.app").replace(/\/$/, "");
   const token = process.env.INTAKE_ENROLL_TOKEN || "";
   if ((!callId && !phone) || !token || !base) return null;
-  const payload = { ...(callId ? { call_id: callId } : {}), ...(phone ? { phone } : {}) };
+  const id = callId ? canonicalCallrailId(callId) : "";
+  const payload = { ...(id ? { call_id: id } : {}), ...(phone ? { phone } : {}) };
   try {
     const response = await fetch(`${base}/api/callrail/language`, {
       method: "POST",

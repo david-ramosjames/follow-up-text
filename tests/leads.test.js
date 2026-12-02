@@ -392,7 +392,8 @@ test("CallRail landing page lang=es is Spanish, and Call Ads ES trackers are too
   assert.equal(languageFromLandingUrl("https://start.ramosjames.com/general"), null);
   assert.equal(languageFromCallrailTracker("Google Call Ads - ATX ES"), "es");
   assert.equal(languageFromCallrailTracker("Website Pool"), null);
-  assert.equal(callrailCallIdFromText("https://app.callrail.com/calls?event_id=CALabc123def"), "CALABC123DEF");
+  assert.equal(callrailCallIdFromText("https://app.callrail.com/calls?event_id=CALabc123def"), "CALabc123def");
+  assert.equal(callrailCallIdFromText("https://app.callrail.com/calls?event_id=CALABC123DEF"), "CALabc123def");
   assert.equal(languageFromLandingUrl("https://www.ramosjames.com/es/"), "es");
   assert.equal(languageFromLandingUrl("https://www.ramosjames.com/general?lang%3Des"), "es");
   assert.equal(
