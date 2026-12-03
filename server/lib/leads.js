@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import { callrailCallIdFromText, flattenSlackMessage, isOutboundReferral, kindSlug, normalizeCaseType, pickTrackSlug, readLead, buildClassificationUserPrompt, formFillIsALead } from "../../shared/leads.js";
+import { callrailCallIdFromText, flattenSlackMessage, isOutboundReferral, kindSlug, languageFromLandingUrl, normalizeCaseType, pickTrackSlug, readLead, buildClassificationUserPrompt, formFillIsALead } from "../../shared/leads.js";
 import { missingMergeTokens } from "../../shared/messaging.js";
 import { rows } from "../db.js";
 import { languageFromCallrail } from "./callrail.js";
@@ -325,7 +325,19 @@ export async function classifyLead(text) {
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Explicit "Language: Spanish" on Intake Engine / Meta forms — not the default-en call helper. */
+function languageFromLabeledForm(text) {
+  const labeled = String(text ?? "").match(/\blanguage:\s*([^\n]+)/i)?.[1] ?? "";
+  if (/\b(spanish|español|espanol)\b/i.test(labeled) || /^\s*es\b/i.test(labeled)) return "es";
+  if (/\b(english|inglés|ingles)\b/i.test(labeled) || /^\s*en\b/i.test(labeled)) return "en";
+  return null;
+}
+
 async function textLanguage(text, phone, fallback) {
+  // Intake Engine now posts Language: and the landing URL (?lang=es) on the card.
+  const fromForm = languageFromLabeledForm(text) || languageFromLandingUrl(text);
+  if (fromForm === "es" || fromForm === "en") return fromForm;
+
   const fromCallrail = await languageFromCallrail({ text, phone });
   if (fromCallrail === "es" || fromCallrail === "en") return fromCallrail;
   // A Website Pool card is English even when the landing page is Spanish.

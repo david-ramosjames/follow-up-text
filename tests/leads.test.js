@@ -385,6 +385,29 @@ test("the client number is the From line, not a firm Quo line", () => {
   );
 });
 
+test("Intake Engine Slack cards with Language: or ?lang=es are Spanish", () => {
+  const card = [
+    ":large_green_circle: *New lead* · Car - contract",
+    "_From Intake Engine landing page_",
+    "*Migue Bernardo Espinoza Rosas*",
+    "Source: google / cpc · campaign 23324289598",
+    "Language: Spanish",
+    "Landing page: https://start.ramosjames.com/car?lang=es&campaignid=23324289598&gad_source=2",
+    "",
+    "*Details*",
+    "• *Full name:* Migue Bernardo Espinoza Rosas",
+    "• *Phone number:* 5129640562",
+  ].join("\n");
+  assert.equal(languageFromLandingUrl(card), "es");
+  assert.equal(languageFromCallPost(card), "es");
+  assert.equal(
+    languageFromLandingUrl(
+      "_From Intake Engine landing page_\nLanding page: https://start.ramosjames.com/car?lang=es",
+    ),
+    "es",
+  );
+});
+
 test("CallRail landing page lang=es is Spanish, and Call Ads ES trackers are too", () => {
   const landing = "https://start.ramosjames.com/general?lang=es&campaignid=23384619808&adgroupid=&gad_source=2";
   assert.equal(languageFromLandingUrl(landing), "es");
